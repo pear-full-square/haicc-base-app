@@ -1,6 +1,9 @@
 # request
 
-Sends a command to an mrepo through its inbox folder and waits for the response in its outbox folder (the `haicc` plane's: `<root>/haicc/inbox`, `<root>/haicc/outbox`).
+Sends a command to an mrepo through its inbox folder and waits for the response in its outbox folder.
+
+The folders are the `haicc` plane's: `<root>/haicc/inbox`,
+`<root>/haicc/outbox`.
 
 The command goes as a request (`mrepo-base-request`, `asked`): its line
 as typed, who asks, the mrepo it is for, where its answer goes. It is
