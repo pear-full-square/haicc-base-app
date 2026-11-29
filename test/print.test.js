@@ -61,7 +61,7 @@ test('unpack: nothing of a record changed, at any width', (t) => {
 })
 
 test('outcome: what a record\'s request returned: its status, what is said, its attachments; its continuation; not returned: none', (t) => {
-  const request = { command: 'service/start', from: 'terminal', to: 'local/host', reply: '/haicc/terminal', origin: null, form: null, processing: { log: [], metrics: null, changed: [], waiting: null, sent: null, continuation: null }, returned: null }
+  const request = { command: 'service/start', from: 'terminal', to: 'local/host', reply: '/haicc/terminal', number: null, parent: null, sent: null, form: null, processing: { log: [], metrics: null, changed: [], waiting: null, continuation: null }, returned: null }
   const rec = r => JSON.stringify({ topic: '/haicc/outbox', key: null, offset: 1795312345678, timestamp: '2026-11-13T02:02:31.745Z', headers: {}, value: r }) + '\n'
   const done = { status: 'done', message: 'The service is started: its state is started.', attachments: [] }
   t.alike(outcome(rec({ ...request, returned: done })), done, 'returned done: what is said')

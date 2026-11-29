@@ -41,7 +41,7 @@ test('request: the record written, value by value; its answer read as stored', a
     t.is(nameOf(record.offset), r.key, 'its offset the request\'s')
     t.alike([record.key, record.headers], [null, {}], 'no key, its headers empty')
     t.is(new Date(record.timestamp).toISOString(), record.timestamp, 'its timestamp a time')
-    t.alike(record.value, { command: 'boot/deploy host "a \\"b\\" c"', from: 'terminal', to: 'local/boot', reply: '/haicc/terminal', origin: null, form: null, processing: { log: [], metrics: null, changed: [], waiting: null, sent: null, continuation: null }, returned: null }, 'its value the request: the command its line, its words written as one (a word with blanks and quotes kept one); who asks, the mrepo it is for, where its answer goes; nothing understood or returned yet')
+    t.alike(record.value, { command: 'boot/deploy host "a \\"b\\" c"', from: 'terminal', to: 'local/boot', reply: '/haicc/terminal', number: null, parent: null, sent: null, form: null, processing: { log: [], metrics: null, changed: [], waiting: null, continuation: null }, returned: null }, 'its value the request: the command its line, its words written as one (a word with blanks and quotes kept one); who asks, the mrepo it is for, where its answer goes; nothing understood or returned yet')
     t.is(r.text, readFileSync(outboxOf(m.root).fileOf(Number(r.key)), 'utf8'), 'its answer: the record in the outbox folder under the same offset, as stored')
     t.is(JSON.parse(r.text).value.returned.message, 'Deployed.')
     await request(m.root, 'crud/read . --flags log=debug', { uri: 'local/boot', reply: '/haicc/terminal', timeout: 0.05, every: 20 }).catch(() => null)
