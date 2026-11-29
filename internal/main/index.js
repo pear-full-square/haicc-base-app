@@ -1,9 +1,8 @@
 // main(argv, { env, bare, io }): the haicc command line (README.md beside it).
-import { existsSync } from 'bare-fs'
 import { join } from 'bare-path'
 import os from 'bare-os'
 import process from 'bare-process'
-import { viewOf } from 'mrepo-base-request'
+import { viewOf, hasInbox } from 'mrepo-base-request'
 import { command } from '../command/index.js'
 import { request } from '../request/index.js'
 import { unpack } from '../unpack/index.js'
@@ -50,7 +49,7 @@ export async function main (argv, { env = {}, bare = os.execPath(), io = CONSOLE
       return 0
     }
     // a command for the mrepos: into the root mrepo's inbox, what is returned printed
-    if (!existsSync(join(root, 'inbox'))) throw new Failure(`no boot mrepo at ${work} (haicc boot/deploy)`, 3)
+    if (!hasInbox(root)) throw new Failure(`no boot mrepo at ${work} (haicc boot/deploy)`, 3)
     const timeout = Number(env.HAICC_TIMEOUT) > 0 ? Number(env.HAICC_TIMEOUT) : 120
     // what is printed: the message, what is said (the default); the whole
     // request, unpacked for reading (--request); the record as it is

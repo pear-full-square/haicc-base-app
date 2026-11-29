@@ -9,7 +9,7 @@ export async function request (root, command, { uri, reply, from = 'terminal', t
   // everyone drops one, a record around it, its offset given as it
   // arrives (the folder's lock), the file written whole: the runtime
   // never sees half of one
-  const offset = drop(root, uri, asked(Array.isArray(command) ? lineOf(command) : command, { from, to: uri, reply }))
+  const offset = drop(root, asked(Array.isArray(command) ? lineOf(command) : command, { from, to: uri, reply }))
   // the completed request: the request returned, in the outbox folder under the same
   // offset, waited for by watching the folder: looked at when something is
   // written there, and every `every` all the same (an event missed, a
