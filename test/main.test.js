@@ -2,7 +2,7 @@
 // it says on stderr, its exit code. A boot mrepo's folder stands in for the
 // root: its inbox answered here. No runtime is started.
 import test from 'brittle'
-import { inboxOf, outboxOf } from 'mrepo-base-request'
+import { inboxOf, outboxOf, OUTBOX } from 'mrepo-base-request'
 import { mkdtempSync, mkdirSync, rmSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'bare-fs'
 import { tmpdir } from 'bare-os'
 import { join } from 'bare-path'
@@ -27,7 +27,7 @@ function answer (root, said) {
       if (offset === undefined) return
       clearInterval(t)
       const arrived = inboxOf(root).read(offset)
-      outboxOf(root).put(offset, { topic: '/outbox', key: null, offset, timestamp: '2026-11-14T00:00:00.000Z', headers: {}, value: returnedOf(arrived.value, said) })
+      outboxOf(root).put(offset, { topic: OUTBOX, key: null, offset, timestamp: '2026-11-14T00:00:00.000Z', headers: {}, value: returnedOf(arrived.value, said) })
       const text = readFileSync(outboxOf(root).fileOf(offset), 'utf8')
       resolve({ arrived, text })
     }, 20)
@@ -47,7 +47,7 @@ function answerAll (root, results) {
       const arrived = inboxOf(root).read(offset)
       const said = results[commands.length]
       commands.push(arrived.value.command)
-      outboxOf(root).put(offset, { topic: '/outbox', key: null, offset, timestamp: '2026-11-14T00:00:00.000Z', headers: {}, value: returnedOf(arrived.value, said) })
+      outboxOf(root).put(offset, { topic: OUTBOX, key: null, offset, timestamp: '2026-11-14T00:00:00.000Z', headers: {}, value: returnedOf(arrived.value, said) })
       if (commands.length === results.length) { clearInterval(t); done(commands) }
     }
   }, 10)
@@ -57,7 +57,7 @@ function answerAll (root, results) {
 test('a continuation: what is returned says what to go on with, a script: sent on as haicc/script where it was answered for; what it says printed', async (t) => {
   const s = setup()
   try {
-    mkdirSync(join(s.root, 'inbox'), { recursive: true }); mkdirSync(join(s.root, 'outbox'), { recursive: true })
+    mkdirSync(join(s.root, 'haicc', 'inbox'), { recursive: true }); mkdirSync(join(s.root, 'haicc', 'outbox'), { recursive: true })
     const script = 'service/initialise\nservice/start\n'
     let a = answerAll(s.root, [{ message: 'Deployed host as local/host.', continuation: { at: 'host', script } }, { message: 'Ran 2 lines at host.' }])
     t.is(await s.run(['.', 'boot/deploy', 'host', 'haiccing/base-component-haicc']), 0, 'exit 0: the script done')
@@ -143,12 +143,12 @@ test('boot/deploy: the boot handed the internal list\'s folders only, in order; 
 test('a command for the mrepos: what it says printed, with what is attached; the whole request, or its record as stored, by a flag; failed, exit 1; not returned, exit 5; none in time, exit 4', async (t) => {
   const s = setup()
   try {
-    mkdirSync(join(s.root, 'inbox'), { recursive: true }); mkdirSync(join(s.root, 'outbox'))
+    mkdirSync(join(s.root, 'haicc', 'inbox'), { recursive: true }); mkdirSync(join(s.root, 'haicc', 'outbox'))
     const said = { message: 'Deployed host as local/host, from haiccing/base-component-haicc.\n12 packages placed.\nIts runtime is running, pid 4242.' }
     let a = answer(s.root, said)
     t.is(await s.run(['.', 'boot/deploy', 'host', 'haiccing/base-component-haicc']), 0, 'returned done: exit 0')
     let { arrived, text } = await a
-    t.is(arrived.topic, `/${CONFIG.root.uri}/inbox`, 'sent to the root mrepo\'s inbox: a record')
+    t.is(arrived.topic, '/haicc/inbox', 'sent to the root mrepo\'s inbox: a record, its topic the plane\'s inbox')
     t.alike([arrived.value.command, arrived.value.from, arrived.value.to, arrived.value.reply, arrived.value.form, arrived.value.returned], ['boot/deploy host haiccing/base-component-haicc', 'terminal', CONFIG.root.uri, CONFIG.reply, null, null], 'around a request: at the root the command plain, its line as typed; who asks, the mrepo it is for, where its answer goes')
     t.alike(s.out, [said.message], 'by default what it says, as it is: nothing else')
 
@@ -215,7 +215,7 @@ test('boot/teardown: what boot/deploy put in place removed, the packages\' scrip
   const s = setup()
   try {
     const work = join(s.home, 'work')
-    for (const d of ['mrepos/boot/.git', 'mrepos/boot/inbox', 'mrepos/local/host/.git', 'mrepos/swarm-1/peer-1/.git', 'packages/haiccing', 'kept']) mkdirSync(join(work, d), { recursive: true })
+    for (const d of ['mrepos/boot/.git', 'mrepos/boot/haicc/inbox', 'mrepos/local/host/.git', 'mrepos/swarm-1/peer-1/.git', 'packages/haiccing', 'kept']) mkdirSync(join(work, d), { recursive: true })
     writeFileSync(join(work, 'mrepo.json'), '{}')
     mkdirSync(join(work, 'scripts', 'haiccing', 'base-component-haicc'), { recursive: true })
     writeFileSync(join(work, 'scripts', 'haiccing', 'base-component-haicc', 'cluster.haicc'), 'crud/read .\n')
@@ -240,7 +240,7 @@ test('the install\'s scripts: haicc scripts lists them; haicc/file <URI> <name> 
     writeFileSync(join(s.work, 'scripts', 'haiccing', 'base-component-haicc', 'peer.haicc'), 'service/initialise\nservice/start\n')
     t.is(await s.run(['scripts']), 0)
     t.alike(s.out, ['check', 'haiccing/base-component-haicc/peer'], 'the user\'s, then each package\'s, by name')
-    mkdirSync(join(s.root, 'inbox'), { recursive: true }); mkdirSync(join(s.root, 'outbox'), { recursive: true })
+    mkdirSync(join(s.root, 'haicc', 'inbox'), { recursive: true }); mkdirSync(join(s.root, 'haicc', 'outbox'), { recursive: true })
     let a = answerAll(s.root, [{ message: 'Ran 1 line at ..' }])
     t.is(await s.run(['host', 'haicc/file', '.', 'check']), 0, 'exit 0')
     t.alike(await a.all, ['haicc host haicc/script . "crud/read .\n"'], 'sent as haicc/script, its lines read here: no mrepo reads a file of the machine')

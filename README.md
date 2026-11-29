@@ -29,7 +29,7 @@ from, `haiccing`; the component the root mrepo is built from,
   external.list         where each download came from, a record, a line each
   output.width          the width a record is printed to, when one is set
   work/                 HAICC_WORK, else this: the work folder
-    mrepos/boot/        the root mrepo: its inbox and outbox folders
+    mrepos/boot/        the root mrepo: its inbox and outbox folders (haicc/inbox, haicc/outbox)
     packages/           the package store
     mrepo.json          the work folder's setting
 ```

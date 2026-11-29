@@ -2,7 +2,7 @@
 // its response waited for in the outbox folder.
 import test from 'brittle'
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync } from 'bare-fs'
-import { inboxOf, outboxOf, nameOf } from 'mrepo-base-request'
+import { inboxOf, outboxOf, nameOf, OUTBOX } from 'mrepo-base-request'
 import { tmpdir } from 'bare-os'
 import { join } from 'bare-path'
 import { request, Failure } from '../index.js'
@@ -11,7 +11,7 @@ import { request, Failure } from '../index.js'
 // answered in its outbox, as a runtime would (its request returned).
 function mrepo () {
   const root = mkdtempSync(join(tmpdir(), 'haicc-app-'))
-  mkdirSync(join(root, 'inbox')); mkdirSync(join(root, 'outbox'))
+  mkdirSync(join(root, 'haicc', 'inbox'), { recursive: true }); mkdirSync(join(root, 'haicc', 'outbox'))
   const answer = (result, after = 50) => new Promise(resolve => {
     const t = setInterval(() => {
       const arrived = inboxOf(root).list()
@@ -19,7 +19,7 @@ function mrepo () {
       clearInterval(t)
       const record = inboxOf(root).read(arrived[0])
       setTimeout(() => {
-        outboxOf(root).put(arrived[0], { topic: '/outbox', key: null, offset: record.offset, timestamp: '2026-11-26T10:00:00.000Z', headers: {}, value: { ...record.value, returned: { status: 'done', message: result, attachments: [] } } })
+        outboxOf(root).put(arrived[0], { topic: OUTBOX, key: null, offset: record.offset, timestamp: '2026-11-26T10:00:00.000Z', headers: {}, value: { ...record.value, returned: { status: 'done', message: result, attachments: [] } } })
         resolve({ arrived, record })
       }, after)
     }, 20)
@@ -35,9 +35,9 @@ test('request: the record written, value by value; its answer read as stored', a
     const { arrived, record } = await answered
     t.alike(arrived.map(nameOf), [r.key], 'one record in the inbox folder, named by its offset')
     t.ok(/^\d{13}$/.test(r.key) && Math.abs(Number(r.key) - Date.now()) < 60000, 'its offset: the milliseconds when it arrived, given as it was dropped')
-    t.ok(existsSync(join(m.root, 'inbox', r.key.slice(0, 5), r.key.slice(0, 6), `${r.key}.json`)), 'a streaming folder: in its buckets, nothing half written beside it')
+    t.ok(existsSync(join(m.root, 'haicc', 'inbox', r.key.slice(0, 5), r.key.slice(0, 6), `${r.key}.json`)), 'a streaming folder: in its buckets, nothing half written beside it')
     t.alike(Object.keys(record), ['topic', 'key', 'offset', 'timestamp', 'headers', 'value'], 'a record, the transport\'s envelope, and what it carries')
-    t.is(record.topic, '/local/boot/inbox', "addressed to the mrepo's inbox, by its unique URI")
+    t.is(record.topic, '/haicc/inbox', "its topic the plane's inbox (the mrepo by its folder)")
     t.is(nameOf(record.offset), r.key, 'its offset the request\'s')
     t.alike([record.key, record.headers], [null, {}], 'no key, its headers empty')
     t.is(new Date(record.timestamp).toISOString(), record.timestamp, 'its timestamp a time')

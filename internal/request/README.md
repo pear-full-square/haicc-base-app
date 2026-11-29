@@ -2,10 +2,13 @@
 
 Sends a command to an mrepo through its inbox folder and waits for the response in its outbox folder.
 
+The folders are the `haicc` plane's: `<root>/haicc/inbox`,
+`<root>/haicc/outbox`.
+
 The command goes as a request (`mrepo-base-request`, `asked`): its line
 as typed, who asks, the mrepo it is for, where its answer goes. It is
-dropped as everyone drops one (`drop`): a record around it, addressed to
-the mrepo's inbox, its offset given as it arrives, under the inbox
+dropped as everyone drops one (`drop`): a record around it, its topic
+the plane's inbox (`/haicc/inbox`), its offset given as it arrives, under the inbox
 folder's lock, the record's name in both folders, in their folders by
 its digits.
 
@@ -16,8 +19,7 @@ its digits.
 - `root`: the mrepo's folder.
 - `command`: the command: its words as typed, written as one line
   (`lineOf`), or the line itself.
-- `uri`: the mrepo's unique URI: the request's `to`; the record's topic
-  is `/<uri>/inbox`.
+- `uri`: the mrepo's unique URI: the request's `to`.
 - `reply`: where the request returned goes back.
 - `from`: who asks, `terminal`.
 - `timeout`: seconds to wait, 120.
