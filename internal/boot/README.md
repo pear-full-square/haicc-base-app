@@ -21,7 +21,7 @@ component's organisation and name.
   local/boot is running, pid <pid>, at <work>.`, or `Failed at <step>:
   <why>` on stderr).
 - `teardown`: `{ message }`, what was done, said: `Torn down the install
-  at <work>: <n> runtimes stopped, <n> containers removed; ...`. Nothing
+  at <work>: <n> runtimes stopped; ...`. Nothing
   there (torn down already): `Nothing to tear down at <work>: no boot
   mrepo there.`, with `warning`, said on stderr, exit 0.
 
@@ -29,9 +29,7 @@ component's organisation and name.
 
 - `deploy`: no source holds the boot component's bundle: a `Failure`,
   exit code 3.
-- `teardown`: a runtime did not stop,
-  or a replica's container was not removed (Docker does not answer):
-  exit code 1.
+- `teardown`: a runtime did not stop: exit code 1.
 
 ## Design
 
@@ -42,12 +40,8 @@ component's organisation and name.
   its runtime; there already, it is kept.
 - **teardown** stops every runtime from the root down, those deployed
   below an mrepo before the mrepo itself, each asked over its socket and
-  waited for until its process has ended. Then the replicas' containers: every mrepo
-  under the work folder's `containers/` is one, made by the container
-  protocol, its container found by its label, `haicc.folder`, and
-  removed, running or not. Docker is asked only when there is a
-  replica. Then it removes what the deploy put in place and what was
-  made below it, by name: the mrepos, the replicas, the package store,
-  the work folder's setting, and the packages' scripts the deploys placed
-  (`scripts/<org>/`). Nothing else in the work folder is touched: the
+  waited for until its process has ended. Then it removes what the
+  deploy put in place and what was made below it, by name: the mrepos,
+  the package store, the work folder's setting, and the packages'
+  scripts the deploys placed (`scripts/<org>/`). Nothing else in the work folder is touched: the
   user's scripts, `scripts/<name>.haicc`, are kept.
