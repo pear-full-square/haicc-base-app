@@ -22,11 +22,7 @@ haicc <URI> --flags <flag>... -- <command>      flags after a URI: that
                                                 (info without it);
                                                 layer=<name>, the layer the
                                                 command's URI is read at
-                                                (main without it);
-                                                container, on a boot/deploy:
-                                                the child deployed into a
-                                                Docker container, run there
-                                                by its own haicc install
+                                                (main without it)
 haicc <URI> <command> <URI> --flags <flag>...   after the last command's URI:
                                                 that command's, closed by the
                                                 end of the line

@@ -1,6 +1,7 @@
 // request(root, command, { uri, reply, from, timeout }): a command sent to
 // an mrepo, its request returned waited for (README.md beside it).
-import { asked, lineOf, drop, completed, nameOf } from 'mrepo-base-request'
+import { asked, lineOf, drop, completed } from 'mrepo-base-request'
+import { nameOf } from 'mycelium-topic-folder'
 import { Failure } from '../failure.js'
 
 export async function request (root, command, { uri, reply, from = 'terminal', timeout = 120, every = 200 }) {
