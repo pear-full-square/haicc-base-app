@@ -2,7 +2,8 @@
 // its response waited for in the outbox folder.
 import test from 'brittle'
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync } from 'bare-fs'
-import { inboxOf, outboxOf, nameOf, OUTBOX } from 'mrepo-base-request'
+import { inboxOf, outboxOf, OUTBOX } from 'mrepo-base-request'
+import { nameOf } from 'mycelium-topic-folder'
 import { tmpdir } from 'bare-os'
 import { join } from 'bare-path'
 import { request, Failure } from '../index.js'
