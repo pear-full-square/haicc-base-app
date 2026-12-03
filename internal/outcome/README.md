@@ -13,7 +13,7 @@ what is returned is the request's own.
 
 - `{ status, message, attachments }`: what the request returned: `done`
   or `failed`, what is said, its lines as they are, what is attached:
-  read through the request module (`opened`), the command holding
+  read through the request module (`openedOwn`), the command holding
   AVRO's own types only, so content of one of those its value; any
   other, or content that is no value of its type, the wrapper as it is.
   With `continuation`, `{ at, script }`, when it is done and its
