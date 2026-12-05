@@ -1,17 +1,10 @@
 // outcome(text): what a record's request returned: its status, what is
 // said, its attachments, its continuation (README.md beside it).
 // Its attachments as a reader is handed them, through the request module
-// as an action is (opened): the command is no mrepo, the types it holds
+// as an action is (openedOwn): the command is no mrepo, the types it holds
 // are AVRO's own (avro/<name>), so content of one of those is its value;
 // content of any other type stays the wrapper, as it is.
-import { opened } from 'mrepo-base-request'
-import { primitiveOf } from 'mycelium-avro'
-
-const OWN = { type: uri => { const t = primitiveOf(uri); if (!t) throw new Error(`type not held: ${uri}`); return t } }
-
-// content that is no value of its type: the wrappers as they are, shown by size
-// catch: content that cannot be read: shown as it is, its size said
-const shown = list => { try { return opened(OWN, list) } catch { return list } }
+import { openedOwn } from 'mrepo-base-request'
 
 // A continuation as a request holds one: { at, script }, the position it
 // is run for and its script, shell text; anything else is none.
@@ -25,5 +18,5 @@ export function outcome (text) {
   if (!r || typeof r !== 'object' || !['done', 'failed'].includes(r.status) || typeof r.message !== 'string') return null
   // (returned done, a continuation: a script to go on with: { at, script })
   const continuation = r.status === 'done' ? continuationOf(request.processing?.continuation) : null
-  return { status: r.status, message: r.message, attachments: shown(Array.isArray(r.attachments) ? r.attachments : []), ...(continuation ? { continuation } : {}) }
+  return { status: r.status, message: r.message, attachments: openedOwn(Array.isArray(r.attachments) ? r.attachments : []), ...(continuation ? { continuation } : {}) }
 }

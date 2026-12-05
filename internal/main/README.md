@@ -43,7 +43,7 @@ The exit code, a number.
   registry's own type, `haiccing/base-component-avro-registry/schema`);
   content of one of AVRO's own types (`avro/string`) shown
   below its line, a text as it is, anything else as JSON. The command
-  decodes nothing itself: an answer is read through the request module. With `--request` the whole request, its record unpacked
+  decodes nothing itself: an answer is read, and its lines made, through the request module (`printed`, the how-to runner's rule too). With `--request` the whole request, its record unpacked
   across lines; with `--raw` the record as stored. Exit 0 when it is
   returned `done`; 1 when `failed`: what it says on stderr, nothing on
   stdout (a command its flags kept from being run is failed too).
